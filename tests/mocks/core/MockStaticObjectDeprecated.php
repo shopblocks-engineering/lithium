@@ -24,6 +24,12 @@ class MockStaticObjectDeprecated extends \lithium\core\StaticObjectDeprecated {
 		});
 	}
 
+	public static function throwTypeError() {
+		return Filters::run(get_called_class(), __FUNCTION__, [], function($params) {
+			throw new \TypeError('foo');
+		});
+	}
+
 	public static function foo() {
 		$args = func_get_args();
 		return $args;
