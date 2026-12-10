@@ -116,6 +116,31 @@ class ErrorHandlerTest extends \lithium\test\Unit {
 		Filters::clear('lithium\tests\mocks\core\MockStaticObjectDeprecated');
 	}
 
+	public function testApplyHandlesPhpErrors() {
+		$class = 'lithium\tests\mocks\core\MockStaticObjectDeprecated';
+
+		ErrorHandler::apply("{$class}::throwTypeError", [], function($details) {
+			return $details['type'] . ': ' . $details['exception']->getMessage();
+		});
+		$this->assertEqual('TypeError: foo', MockStaticObjectDeprecated::throwTypeError());
+
+		Filters::clear($class);
+	}
+
+	public function testApplyRethrowsPhpErrorsNotMatchingConditions() {
+		$class = 'lithium\tests\mocks\core\MockStaticObjectDeprecated';
+		$conditions = ['type' => 'UnexpectedValueException'];
+
+		ErrorHandler::apply("{$class}::throwTypeError", $conditions, function($details) {
+			return 'handled';
+		});
+		$this->assertException('TypeError', function() use ($class) {
+			MockStaticObjectDeprecated::throwTypeError();
+		});
+
+		Filters::clear($class);
+	}
+
 	public function testTrace() {
 		$current = debug_backtrace();
 		$results = ErrorHandler::trace($current);
